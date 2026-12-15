@@ -1,0 +1,221 @@
+uv python list --only-installed
+
+PS C:\> cd workspaces\13_Agent
+Agent 수업을 위한 환경 설정
+
+1. PowerShell 열고 uv 설치
+(맥 터미널 설치)
+PS C:\Windows\System32>
+
+1) uv 사이트 이동
+사이트 : https://docs.astral.sh/uv/getting-started/installation/
+
+2) uv 사이트에 설치 명령어 복사
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+
+파워셀에서 복사한 명령어 우클릭하여 붙여넣고 실행
+PS C:\Windows\System32>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+
+3) 설치 버전 확인
+PS C:\Windows\System32>uv --version
+uv 0.13.14 (4cfccfead 2026-12-10 x86_64-pc-windows-msvc)
+
+2. 파이썬 설치
+1) 설치
+PS C:\Windows\System32>uv python install 3.13
+
+2) 설치된 파이썬 목록 확인
+PS C:\Windows\System32>uv python list --only-installed
+
+cpython-3.14.6-windows-x86_64-none     C:\Users\acorn2\AppData\Local\Programs\Python\Python314\python.exe
+cpython-3.13.18-windows-x86_64-none    C:\Users\acorn2\AppData\Roaming\uv\python\cpython-3.13.18-windows-x86_64-none\python.exe
+cpython-3.13.18-windows-x86_64-none    C:\Users\acorn2\.local\bin\python3.13.exe
+cpython-3.13.18-windows-x86_64-none    C:\Users\acorn2\AppData\Roaming\uv\python\cpython-3.13-windows-x86_64-none\python.exe
+
+3) uv로 설치한 파이썬 버전 확인
+PS C:\Windows\System32> uv run python --version
+Python 3.13.18
+
+
+3. 프로젝트 폴더 생성과 프로젝트 관리 설정
+
+1) 윈도우 탐색기에서 프로젝트 폴더 생성
+수업자료로 사용하는  Workspaces아래  13_Agent 폴더를 생성함
+
+2) 파워셀에서 프로젝트 폴더로 이동
+PS C:\Windows\System32>cd \
+PS C:\>cd Workspaces\13_Agent
+PS C:\workspaces\13_Agent>
+
+3) 생성한 프로젝트 폴더에서 프로젝트 초기화
+- 파워셀에서 uv 프로젝트 초기화 명령어 실행
+
+PS C:\workspaces\13_Agent> uv init --python 3.13 --no-package
+Initialized project `13-agent`
+
+=> 이 폴더를 프로젝트 폴더로 인식함
+--no-package : 처음부터 배포가능한 파이썬 패키지를 만들지 않고, 실행형 프로젝트를 간단하게 시작하는 옵션
+
+프로젝트 관리를 위해 몇가지 파일이 생성됨
+
+PS C:\workspaces\13_Agent>ls
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----      2026-12-11  오전 11:09              5 .python-version
+-a----      2026-12-11  오전 11:09             86 main.py
+-a----      2026-12-11  오전 11:09            154 pyproject.toml
+-a----      2026-12-11  오전 11:09              0 README.md
+
+
+4. 가상환경 생성하고 동기화
+1) venv 을 이용해서 생성
+
+PS C:\workspaces\13_Agent> uv venv --python 3.13
+Using CPython 3.13.18
+Creating virtual environment at: .venv
+Activate with: .venv\Scripts\activate
+
+=> 가상환경 폴더 .venv가 생성됨
+
+2) 생성된 가상환경 폴더 확인
+
+PS C:\workspaces\13_Agent>ls
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----      2026-12-11  오전 11:11                .venv
+-a----      2026-12-11  오전 11:09              5 .python-version
+-a----      2026-12-11  오전 11:09             86 main.py
+-a----      2026-12-11  오전 11:09            154 pyproject.toml
+-a----      2026-12-11  오전 11:09              0 README.md
+
+3) 가상환경 동기화
+
+PS C:\workspaces\13_Agent>uv sync
+
+4) 가상환경 실행
+
+PS C:\Workspaces\13_Agent> .\.venv\Scripts\Activate.ps1
+(13_Agent) PS C:\Workspaces\13_Agent>
+
+--------------------------------------------------------------------------------------------------------
+[참조]
+만약 가상환경 실행이 안되는 경우 다음의 명령을 수행한 후 다시 가상환경 구동할 것
+
+PS C:\Workspaces\13_Agent>Get-ExecutionPolicy
+PS C:\Workspaces\13_Agent>Get-ExecutionPolicy -List
+PS C:\Workspaces\13_Agent>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+--------------------------------------------------------------------------------------------------------
+
+5) 가상환경에서 파이썬 코드 실행 테스트
+
+(13_Agent) PS C:\Workspaces\13_Agent>uv run python -c "import sys; print(sys.version); print(sys.executable)"
+(13_Agent) PS C:\Workspaces\13_Agent>uv run python main.py
+Hello from 13-agent!
+
+6) 가상환경 비활성화
+
+(13_Agent) PS C:\Workspaces\13_Agent> deactivate
+PS C:\Workspaces\13_Agent>
+
+
+5. 필요 패키지(라이브러리) 설치
+=> 가상환경 실행하지 않아도 됨
+
+1) 사용을 위한 패키지를 설치
+(13_Agent) PS C:\Workspaces\13_Agent>uv add openai anthropic litellm python-dotenv pydantic httpx
+
+2) 개발에 필요한 패키지 설치
+실습과 개발에 필요한 도구를 분리하여 관리하기 위해 --dev 옵션 지정
+=> dev로 설치된 패키지를 분리해 관리
+
+(13_Agent) PS C:\Workspaces\13_Agent>uv add --dev jupyterlab ipykernal pytest ruff
+
+pytest => 단위 테스트
+ruff => 코드검사 및 포맷팅
+
+3) 설치 목록 확인
+
+(13_Agent) PS C:\Workspaces\13_Agent>uv pip list
+
+4) uv 동기화 실행
+
+(13_Agent) PS C:\Workspaces\13_Agent> uv sync
+Resolved 139 packages in 1ms
+Checked 134 packages in 8ms
+
+
+6. VSCode 실행
+
+1) [Extension] 에서 ruff 입력하여 게시자가 astral인 것을 선택해서 설치(install)
+
+2) 프로젝트 폴더 열기
+  Workspaces\13_Agent를 선택
+
+3) 선택된 프로젝트를 신뢰 설정 (제한 모드 해제)
+
+4) 파이썬 인터프리터 설정
+ [Ctrl]+[Shift]+[p] => 생성한 가상환경 선택 (13_Agent)
+
+
+7.  OpenAI API Key 발급 및 크레딧 결재
+
+
+8. VSCode에서 프로젝트 폴더에 .env 파일 생성 후 API Key 등록
+
+OPENAI_API_KEY=sk-proj-XXXXXX
+ANTHROPIC_API_KEY=sk-ant-usr-XXXXX
+GEMINI_API_Key =
+
+9. 파이썬 코드 실행 테스트
+
+: main.py 코드 수정하여 VSCode 터미널에서 실행
+
+[코드]
+
+from dotenv import load_dotenv
+import os
+from openai import OpenAI
+from anthropic import Anthropic
+
+load_dotenv()
+
+
+def main():
+    print("Hello from 13-agent!")
+    
+    client1 = OpenAI()
+    client2 = Anthropic()
+
+    response = client1.responses.create(
+        model='gpt-5.4-mini',  # gpt-4o
+        input='''What is the capiatl of Korea?'''
+    )
+    print(response.output_text)
+
+    response = client2.messages.create(
+        model='claude-sonnet-4-6',
+        max_tokens=1024,
+        messages=[
+            {'role':'user',
+             'content':'''What is the capiatl of Korea?'''}
+        ]
+    )
+    print(response.content[0].text)
+
+if __name__ == "__main__":
+    main()
+
+
+[실행결과]
+
+(13_Agent) C:\Workspaces\13_Agent>uv run python main.py
+Hello from 13-agent!
+The capital of South Korea is **Seoul**.
+
+If you meant **North Korea**, its capital is **Pyongyang**.
+The answer depends on which Korea you mean:
+
+- **South Korea** – the capital is **Seoul**
+- **North Korea** – the capital is **Pyongyang**
+
+Would you like to know more about either one?
